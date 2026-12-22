@@ -374,9 +374,9 @@ body.tb-dashboard-active {
 }
 
 #app .tb-form-section {
-  margin-top: 4px;
-  padding-top: 16px;
-  border-top: 1px solid var(--tb-border);
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: 0;
 }
 
 #app .tb-field {
