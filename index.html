@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Ticket Desk block lock-in</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="./styles.css">
 <style>
   :root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
   html,body{margin:0;height:100%;background:#060508;font-family:system-ui,-apple-system,sans-serif}
@@ -36,19 +37,23 @@
   .od-ico,.od-label{position:relative;z-index:1;display:inline-flex;align-items:center;gap:5px}
   .od-ico{width:16px;height:16px;flex-shrink:0;display:block}
 
-  /* Sign-in card */
-  .card{box-sizing:border-box;height:556px;padding:42px 44px;background:#fff;color:#111;border-radius:16px;font:14px system-ui,sans-serif;cursor:default;pointer-events:auto}
+  /* Sign-in card (enlarged contents fitting cleanly inside 470x556) */
+  .card{box-sizing:border-box;height:556px;padding:28px 36px;background:#fff;color:#111;border-radius:16px;font:16px/1.35 system-ui,-apple-system,sans-serif;cursor:default;pointer-events:auto;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
   .card *{box-sizing:border-box;font:inherit}
-  .card h2{margin:0 0 24px;font-size:32px;font-weight:600}
+  .card h2{margin:0 0 12px;font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
   .two{display:flex;gap:12px}
-  .two button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px;background:#fff;color:#111;border:1px solid #ddd;border-radius:8px;cursor:pointer}
-  .ico{width:18px;height:18px;display:block;flex-shrink:0}
-  .or{text-align:center;color:#777;margin:16px 0}
-  .card label{display:block;margin-bottom:16px}
-  .card input:not([type=checkbox]){display:block;width:100%;margin-top:6px;padding:13px 14px;border:1px solid #ddd;border-radius:8px;background:#f7f7f7;color:#111}
-  .row{display:flex;justify-content:space-between;margin-bottom:6px}
-  .row a{color:#1b6ac9}
-  .card .go{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:30px;background:#111;color:#fff;font-weight:600;cursor:pointer}
+  .two button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;background:#fff;color:#111;border:1px solid #d4d4d8;border-radius:10px;font-size:16px;font-weight:500;cursor:pointer}
+  .ico{width:22px;height:22px;display:block;flex-shrink:0}
+  .or{text-align:center;color:#71717a;margin:10px 0;font-size:15px}
+  .card label{display:block;margin-bottom:12px;font-size:15px;font-weight:500;color:#27272a}
+  .card input:not([type=checkbox]){display:block;width:100%;margin-top:6px;padding:14px 16px;border:1px solid #d4d4d8;border-radius:10px;background:#f7f7f8;color:#111;font-size:16px}
+  .row{display:flex;justify-content:space-between;align-items:center;margin:2px 0 6px;font-size:14.5px}
+  .row label{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:400;cursor:pointer}
+  .row input[type=checkbox]{width:17px;height:17px;margin:0;cursor:pointer}
+  .hint-cred{color:#71717a;font-size:13px}
+  .hint-cred code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#27272a}
+  .login-err{color:#dc2626;font-size:13.5px;font-weight:600;min-height:18px;margin:0 0 6px}
+  .card .go{display:block;width:100%;margin-top:2px;padding:16px;border:0;border-radius:999px;background:#111;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -73,7 +78,7 @@
   <!-- Reconstructed HUD: Top-left TXN -->
   <foreignObject x="36" y="40" width="220" height="32">
     <div xmlns="http://www.w3.org/1999/xhtml" class="hud">
-      <span class="slot-word" data-text="TXN-2026-001"></span>
+      <span id="hudTxn" class="slot-word" data-text="TXN-2026-001"></span>
     </div>
   </foreignObject>
 
@@ -95,7 +100,7 @@
   <!-- Reconstructed HUD: Bottom-left 50/50 OPEN -->
   <foreignObject x="36" y="706" width="220" height="32">
     <div xmlns="http://www.w3.org/1999/xhtml" class="hud">
-      <span class="slot-word" data-text="50/50"></span> <span class="slot-word" data-text="OPEN"></span>
+      <span id="hudSeats" class="slot-word" data-text="50/50"></span> <span class="slot-word" data-text="OPEN"></span>
     </div>
   </foreignObject>
 
@@ -120,26 +125,35 @@
   <svg x="0" y="0" width="1366" height="768" viewBox="0 0 1366 768" overflow="hidden">
     <g id="login">
       <foreignObject x="820" y="132" width="470" height="556">
-        <div xmlns="http://www.w3.org/1999/xhtml" class="card">
-          <h2>Sign in</h2>
-          <div class="two">
-            <button type="button"><img src="assets/icons/google.svg" alt="" class="ico"/>Google</button>
-            <button type="button"><img src="assets/icons/facebook.svg" alt="" class="ico"/>Facebook</button>
+        <form xmlns="http://www.w3.org/1999/xhtml" id="tb-login-form" class="card" autocomplete="off">
+          <div>
+            <h2>Sign in</h2>
+            <div class="two">
+              <button type="button"><img src="assets/icons/google.svg" alt="" class="ico"/>Google</button>
+              <button type="button"><img src="assets/icons/facebook.svg" alt="" class="ico"/>Facebook</button>
+            </div>
+            <div class="or">or</div>
+            <label>Username<input id="tb-user" type="text" required placeholder="admin or cashier" autocomplete="off"/></label>
+            <label>Password<input id="tb-pass" type="password" required placeholder="Enter password" autocomplete="off"/></label>
+            <div class="row">
+              <label><input id="tb-show-pass" type="checkbox"/> Show password</label>
+              <span class="hint-cred"><code>admin/admin123</code></span>
+            </div>
           </div>
-          <div class="or">or</div>
-          <label>Email address<input type="email" id="emailInput" placeholder="you@example.com" autocomplete="off"/></label>
-          <label>Password<input type="password" placeholder="At least 8 characters" autocomplete="off"/></label>
-          <div class="row"><label><input type="checkbox"/> Remember me</label><a href="#reset">Reset password</a></div>
-          <button type="button" class="go">Sign in</button>
-        </div>
+          <div>
+            <p id="tb-login-error" class="login-err" role="alert"></p>
+            <button id="tb-login-btn" type="submit" class="go">Sign in</button>
+          </div>
+        </form>
       </foreignObject>
     </g>
   </svg>
 </svg>
+<div id="app" hidden></div>
 
 <script>
 // Hydrate 3D slot-machine drums on every .slot-word
-document.querySelectorAll('.slot-word').forEach(el => {
+function hydrateSlotWord(el) {
   const txt = el.dataset.text || el.textContent;
   el.textContent = '';
   const sizer = document.createElement('span');
@@ -154,12 +168,22 @@ document.querySelectorAll('.slot-word').forEach(el => {
     drum.appendChild(face);
   }
   el.append(sizer, drum);
-  el.addEventListener('pointerenter', () => {
-    if (el.classList.contains('rolling')) return;
-    el.classList.add('rolling');
-  });
-  drum.addEventListener('animationend', () => el.classList.remove('rolling'));
-});
+  if (!el.dataset.slotBound) {
+    el.dataset.slotBound = '1';
+    el.addEventListener('pointerenter', () => {
+      if (el.classList.contains('rolling')) return;
+      el.classList.add('rolling');
+    });
+    el.addEventListener('animationend', () => el.classList.remove('rolling'));
+  }
+}
+document.querySelectorAll('.slot-word').forEach(hydrateSlotWord);
+window.ticketDeskSyncHud = (txnId, seatLabel) => {
+  const t = document.getElementById('hudTxn');
+  const s = document.getElementById('hudSeats');
+  if (t) { t.dataset.text = txnId; hydrateSlotWord(t); }
+  if (s) { s.dataset.text = seatLabel; hydrateSlotWord(s); }
+};
 
 // Directional opposite-side pill sweep for OPEN DESK
 const odBtn = document.getElementById('openDeskBtn');
@@ -189,7 +213,7 @@ odBtn.addEventListener('pointerleave', e => {
 });
 odBtn.addEventListener('click', e => {
   e.stopPropagation();
-  document.getElementById('emailInput')?.focus();
+  document.getElementById('tb-user')?.focus();
 });
 
 // Kinetic Ticket Desk choreography + diagonal box-eat white-to-grey sweep
@@ -232,5 +256,6 @@ svg.onclick=e=>{if(!e.target.closest('.card,.hud-interactive,.slot-word'))play()
 svg.onkeydown=e=>{if(e.target!==svg)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}};
 const qt=new URLSearchParams(location.search).get('t');if(qt!==null)seek(+qt);else if(matchMedia('(prefers-reduced-motion: reduce)').matches)seek(8);else play();
 </script>
+<script src="./app.js"></script>
 </body>
 </html>
