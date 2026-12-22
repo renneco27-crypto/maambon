@@ -27,88 +27,89 @@ window.TicketDesk.DashboardView = class DashboardView {
     return `${mm}/${dd}/${yyyy} ${String(h).padStart(2, '0')}:${min} ${ap}`;
   }
 
+  totalSales() {
+    return this.bookings.reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
+  }
+
   render(container) {
     const { DESTINATIONS, ADD_ONS, DISCOUNTS } = window.TicketDesk.CONFIG;
     const nextId = this.storage.nextTransactionId(this.bookings);
-    const year = new Date().getFullYear();
+    const salesTotal = this.totalSales();
 
     container.innerHTML = `
       <div class="tb-layout">
         <aside class="tb-sidebar">
           <div>
             <div class="tb-brand">
-              <div class="tb-brand-title">TICKET<br>DESK</div>
-              <div class="tb-brand-sub">BOOKING<br>SYSTEM</div>
-            </div>
-
-            <div class="tb-user-box">
-              <div class="tb-user-kicker"><span class="tb-user-dot"></span> LOGGED IN AS</div>
-              <div class="tb-user-name">${this.user.displayName}</div>
-              <div class="tb-user-role">${this.user.role}</div>
+              <div class="tb-brand-title">TICKETDESK</div>
+              <div class="tb-brand-sub">OPERATIONS</div>
+              <div class="tb-status-pill"><span class="tb-status-dot"></span>SYSTEM ONLINE</div>
             </div>
 
             <nav class="tb-nav" aria-label="Dashboard navigation">
               <button type="button" class="tb-nav-item is-active" data-nav="booking">
-                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12"/><path d="M8 5v6M5 8h6"/></svg>
-                NEW BOOKING
+                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M8 5v6M5 8h6"/></svg>
+                New Booking
               </button>
               <button type="button" class="tb-nav-item" data-nav="transactions">
-                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2" width="11" height="12"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>
-                <span>TRANSACTIONS</span>
+                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2" width="11" height="12" rx="2"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>
+                <span>Transactions</span>
                 <span id="tb-txn-count" class="tb-nav-badge">${this.bookings.length}</span>
               </button>
               <button type="button" class="tb-nav-item" data-nav="reports">
                 <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13V9M7.5 13V4M12 13V6.5"/></svg>
-                SHIFT REPORT
+                Shift Report
               </button>
             </nav>
           </div>
 
           <div class="tb-sidebar-foot">
             <img src="assets/img/sidebar-ts.png" alt="" class="tb-monogram" />
-            <div class="tb-foot-meta">
-              <div class="tb-foot-txn">TXN</div>
-              <div class="tb-foot-year">${year}</div>
+            <div class="tb-user-card">
+              <div>
+                <div class="tb-user-name">${this.user.displayName}</div>
+                <div class="tb-user-role">${this.user.role}</div>
+              </div>
+              <button type="button" id="tb-logout-btn" class="tb-logout-mini">Log out</button>
             </div>
-            <div class="tb-foot-copy">&copy; ${year} TICKETDESK SYSTEM<br>ALL RIGHTS RESERVED.</div>
           </div>
         </aside>
 
         <div class="tb-main">
           <header class="tb-topbar">
-            <div class="tb-topbar-left">
-              <div id="tb-txn-id" class="tb-txn-eyebrow">${nextId}</div>
-              <h1 id="tb-view-title" class="tb-page-title">NEW BOOKING</h1>
+            <div>
+              <div class="tb-eyebrow">TRANSACTION <span>/</span> <strong id="tb-txn-id">${nextId}</strong></div>
+              <h1 id="tb-view-title" class="tb-page-title">Booking desk.</h1>
             </div>
-            <div class="tb-topbar-right">
-              <div class="tb-seats-block">
-                <div class="tb-seats-label">SEATS AVAILABLE</div>
-                <div id="tb-seat-badge" class="tb-seats-val">${this.remainingSeats}<span>/${this.storage.totalSeats}</span></div>
+            <div class="tb-kpis">
+              <div class="tb-kpi">
+                <div class="tb-kpi-label">AVAILABLE</div>
+                <div id="tb-seat-badge" class="tb-kpi-val">${this.remainingSeats}<span>/${this.storage.totalSeats}</span></div>
               </div>
-              <div class="tb-top-actions">
-                <button type="button" id="tb-shift-btn" class="tb-top-btn">
-                  <svg class="tb-btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2" width="11" height="12"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>
-                  SHIFT SUMMARY
-                </button>
-                <button type="button" id="tb-logout-btn" class="tb-top-btn is-logout">
-                  LOGOUT
-                  <svg class="tb-btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3H3v10h3M10 5l3 3-3 3M6 8h7"/></svg>
-                </button>
+              <div class="tb-kpi">
+                <div class="tb-kpi-label">TODAY'S SALES</div>
+                <div id="tb-sales-badge" class="tb-kpi-val">&#8369;${salesTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}</div>
               </div>
+              <button type="button" id="tb-shift-btn" class="tb-shift-pill">
+                <svg class="tb-btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2" width="11" height="12" rx="1.5"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>
+                Shift summary
+              </button>
             </div>
           </header>
 
-          <!-- PANEL 1: NEW BOOKING + PROGRESSIVE LIVE RECEIPT -->
+          <!-- PANEL 1: 01 / BOOKING DETAILS + BOOKING SUMMARY -->
           <main id="tb-view-booking" class="tb-workspace">
-            <section class="tb-form-col">
-              <div class="tb-form-box">
+            <section class="tb-form-panel">
+              <div class="tb-panel-kicker"><strong>01</strong> / Booking details</div>
+
+              <div class="tb-field-group">
                 <div class="tb-field">
-                  <label class="tb-label" for="tb-customer">CUSTOMER NAME</label>
+                  <label class="tb-label" for="tb-customer">Customer name</label>
                   <input id="tb-customer" type="text" placeholder="Enter customer name" />
                 </div>
 
                 <div class="tb-field">
-                  <span class="tb-label">DESTINATION / MOVIE</span>
+                  <span class="tb-label">Destination / Movie</span>
                   <div class="tb-dest-box">
                     <button type="button" id="tb-dest-toggle" class="tb-dest-head" aria-expanded="false">
                       <span id="tb-dest-selected">${DESTINATIONS[0].name} (Reg PHP ${DESTINATIONS[0].regular} / VIP PHP ${DESTINATIONS[0].vip})</span>
@@ -123,120 +124,120 @@ window.TicketDesk.DashboardView = class DashboardView {
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <div class="tb-row-split tb-form-section">
-                  <div class="tb-field">
-                    <span class="tb-label">SEAT TIER</span>
-                    <div class="tb-tier-seg">
-                      <button type="button" class="tb-tier-btn is-active" data-tier="Regular">REGULAR</button>
-                      <button type="button" class="tb-tier-btn" data-tier="VIP">VIP</button>
-                    </div>
-                  </div>
-                  <div class="tb-field">
-                    <label class="tb-label" for="tb-qty">QUANTITY</label>
-                    <div class="tb-qty-group">
-                      <input id="tb-qty" type="number" min="1" step="1" value="1" />
-                      <button type="button" id="tb-qty-minus" class="tb-qty-step" aria-label="Decrease quantity">&minus;</button>
-                      <button type="button" id="tb-qty-plus" class="tb-qty-step" aria-label="Increase quantity">+</button>
-                    </div>
+              <div class="tb-row-split tb-form-section">
+                <div class="tb-field">
+                  <span class="tb-label">Seat tier</span>
+                  <div class="tb-tier-seg">
+                    <button type="button" class="tb-tier-btn is-active" data-tier="Regular">Regular</button>
+                    <button type="button" class="tb-tier-btn" data-tier="VIP">VIP</button>
                   </div>
                 </div>
-
-                <div class="tb-row-split tb-form-section">
-                  <div class="tb-field">
-                    <span class="tb-label">ADD-ONS</span>
-                    <div class="tb-addons-list">
-                      ${ADD_ONS.map((a) => `
-                        <label class="tb-addon-row">
-                          <span class="tb-addon-left">
-                            <input type="checkbox" class="tb-addon" value="${a.id}" />
-                            <span>${a.label}</span>
-                          </span>
-                          <span class="tb-addon-price">(+PHP ${a.price})</span>
-                        </label>
-                      `).join('')}
-                    </div>
-                  </div>
-                  <div class="tb-field">
-                    <span class="tb-label">DISCOUNT TIER</span>
-                    <div class="tb-discount-list">
-                      ${Object.entries(DISCOUNTS).map(([key, d]) => `
-                        <label class="tb-radio-opt">
-                          <input type="radio" name="tb-disc-radio" value="${key}" ${key === 'none' ? 'checked' : ''} />
-                          <span>${d.label}</span>
-                        </label>
-                      `).join('')}
-                    </div>
+                <div class="tb-field">
+                  <label class="tb-label" for="tb-qty">Quantity</label>
+                  <div class="tb-qty-group">
+                    <input id="tb-qty" type="number" min="1" step="1" value="1" />
+                    <button type="button" id="tb-qty-minus" class="tb-qty-step" aria-label="Decrease quantity">&minus;</button>
+                    <button type="button" id="tb-qty-plus" class="tb-qty-step" aria-label="Increase quantity">+</button>
                   </div>
                 </div>
+              </div>
 
-                <div class="tb-field tb-form-section">
-                  <label class="tb-label" for="tb-cash">CASH TENDERED (PHP)</label>
-                  <input id="tb-cash" type="text" inputmode="decimal" placeholder="0.00" />
+              <div class="tb-row-split tb-form-section">
+                <div class="tb-field">
+                  <span class="tb-label">Add-ons</span>
+                  <div class="tb-addons-list">
+                    ${ADD_ONS.map((a) => `
+                      <label class="tb-addon-row">
+                        <span class="tb-addon-left">
+                          <input type="checkbox" class="tb-addon" value="${a.id}" />
+                          <span>${a.label}</span>
+                        </span>
+                        <span class="tb-addon-price">+&#8369;${a.price}</span>
+                      </label>
+                    `).join('')}
+                  </div>
                 </div>
-
-                <p id="tb-form-error" class="tb-error" role="alert"></p>
-
-                <div class="tb-actions-2">
-                  <button type="button" id="tb-compute-btn" class="tb-btn-compute">COMPUTE BILL</button>
-                  <button type="button" id="tb-confirm-btn" class="tb-btn-confirm">CONFIRM BOOKING</button>
+                <div class="tb-field">
+                  <span class="tb-label">Discount tier</span>
+                  <div class="tb-discount-list">
+                    ${Object.entries(DISCOUNTS).map(([key, d]) => `
+                      <label class="tb-radio-opt">
+                        <input type="radio" name="tb-disc-radio" value="${key}" ${key === 'none' ? 'checked' : ''} />
+                        <span>${d.label}</span>
+                      </label>
+                    `).join('')}
+                  </div>
                 </div>
-                <button type="button" id="tb-reset-btn" class="tb-btn-reset">RESET / CLEAR</button>
+              </div>
+
+              <div class="tb-field tb-form-section">
+                <label class="tb-label" for="tb-cash">Cash tendered (PHP)</label>
+                <input id="tb-cash" type="text" inputmode="decimal" placeholder="0.00" />
+              </div>
+
+              <p id="tb-form-error" class="tb-error" role="alert"></p>
+
+              <div class="tb-form-actions">
+                <button type="button" id="tb-compute-btn" class="tb-btn-compute">Compute bill</button>
+                <button type="button" id="tb-reset-btn" class="tb-btn-reset">Reset</button>
               </div>
             </section>
 
-            <section class="tb-receipt-col">
-              <div class="tb-receipt-head">
-                <h2 class="tb-sec-title">LIVE RECEIPT</h2>
+            <section class="tb-summary-panel">
+              <div class="tb-summary-head">
+                <div class="tb-panel-kicker" style="margin:0"><strong>02</strong> / Booking summary</div>
+                <div id="rc-txn" class="tb-eyebrow" style="margin:0">${nextId}</div>
+              </div>
+
+              <div class="tb-hero-total-wrap">
+                <div id="rc-hero-total" class="tb-hero-total">&#8369;0</div>
+                <div id="rc-hero-sub" class="tb-hero-sub">Estimated total</div>
+              </div>
+
+              <div id="tb-rc-body" class="tb-rc-body">
+                <p class="tb-rc-empty">Fill in booking details on the left. Itemized lines appear as you enter them.</p>
+              </div>
+
+              <div class="tb-summary-actions">
+                <button type="button" id="tb-confirm-btn" class="tb-btn-confirm">Confirm booking</button>
                 <button type="button" id="tb-download-txt" class="tb-btn-dl" disabled>
-                  DOWNLOAD .TXT
                   <svg class="tb-btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2.5v7.5M5 7.5L8 10.5l3-3M3 13h10"/></svg>
+                  Download .txt receipt
                 </button>
               </div>
 
-              <div class="tb-receipt-card">
-                <div class="tb-rc-top">
-                  <div class="tb-rc-brand">TICKETDESK</div>
-                  <div class="tb-rc-meta">
-                    <strong id="rc-txn">${nextId}</strong>
-                    <span id="rc-date">${this.formatNowLabel()}</span>
-                  </div>
-                </div>
-                <div id="tb-rc-body" class="tb-rc-body">
-                  <p class="tb-rc-empty">Fill in booking details on the left. Lines appear here as you enter them.</p>
-                </div>
-              </div>
-
-              <div id="tb-receipt-banner" class="tb-receipt-banner">
+              <div class="tb-receipt-note">
                 <svg class="tb-banner-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2M8 4.8v.6"/></svg>
-                <span id="tb-banner-text">Enter booking details and click "Compute Bill" to calculate total.</span>
+                <span id="tb-banner-text">Click "Compute bill" before confirming.</span>
               </div>
             </section>
           </main>
 
-          <!-- PANEL 2: RECENT TRANSACTIONS (SEPARATE LABOR PANEL) -->
+          <!-- PANEL 2: TRANSACTIONS -->
           <section id="tb-view-transactions" class="tb-history-panel" hidden>
             <div class="tb-history-head">
               <div>
-                <h2 class="tb-sec-title">RECENT TRANSACTIONS</h2>
+                <h2 class="tb-sec-title">Recent transactions</h2>
                 <p class="tb-history-sub">Confirmed bookings recorded in this register.</p>
               </div>
-              <button type="button" id="tb-export-csv" class="tb-btn-dl">
-                EXPORT CSV
+              <button type="button" id="tb-export-csv" class="tb-btn-dl" style="width:auto">
                 <svg class="tb-btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2.5v7.5M5 7.5L8 10.5l3-3M3 13h10"/></svg>
+                Export CSV
               </button>
             </div>
             <div class="tb-table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>TXN ID</th>
-                    <th>CUSTOMER</th>
-                    <th>DESTINATION/MOVIE</th>
-                    <th>TIER</th>
-                    <th>QTY</th>
-                    <th>TOTAL</th>
-                    <th>CHANGE</th>
+                    <th>Txn ID</th>
+                    <th>Customer</th>
+                    <th>Destination / Movie</th>
+                    <th>Tier</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Change</th>
                   </tr>
                 </thead>
                 <tbody id="tb-history-body"></tbody>
@@ -257,6 +258,7 @@ window.TicketDesk.DashboardView = class DashboardView {
 
     this.els = {
       seatBadge: root.querySelector('#tb-seat-badge'),
+      salesBadge: root.querySelector('#tb-sales-badge'),
       txnId: root.querySelector('#tb-txn-id'),
       txnCount: root.querySelector('#tb-txn-count'),
       viewTitle: root.querySelector('#tb-view-title'),
@@ -273,7 +275,8 @@ window.TicketDesk.DashboardView = class DashboardView {
       historyBody: root.querySelector('#tb-history-body'),
       bannerText: root.querySelector('#tb-banner-text'),
       rcTxn: root.querySelector('#rc-txn'),
-      rcDate: root.querySelector('#rc-date'),
+      rcHeroTotal: root.querySelector('#rc-hero-total'),
+      rcHeroSub: root.querySelector('#rc-hero-sub'),
       rcBody: root.querySelector('#tb-rc-body'),
     };
 
@@ -368,7 +371,7 @@ window.TicketDesk.DashboardView = class DashboardView {
     const isBooking = panelName === 'booking';
     this.els.viewBooking.hidden = !isBooking;
     this.els.viewTransactions.hidden = isBooking;
-    this.els.viewTitle.textContent = isBooking ? 'NEW BOOKING' : 'TRANSACTIONS';
+    this.els.viewTitle.textContent = isBooking ? 'Booking desk.' : 'Transactions.';
   }
 
   readForm(root) {
@@ -395,7 +398,7 @@ window.TicketDesk.DashboardView = class DashboardView {
 
   renderProgressiveReceipt(root) {
     const f = this.readForm(root);
-    const fmt = (n) => `PHP ${Number(n || 0).toFixed(2)}`;
+    const fmt = (n) => `₱${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const hasCustomInput =
       f.customerName !== '' ||
       this.selectedDestIndex !== 0 ||
@@ -405,37 +408,40 @@ window.TicketDesk.DashboardView = class DashboardView {
       f.discObj.rate > 0 ||
       f.cashRaw !== '';
 
+    const unitPrice = f.tier === 'VIP' ? f.destObj.vip : f.destObj.regular;
+    const qtyVal = Number.isFinite(f.quantity) && f.quantity >= 1 ? f.quantity : 1;
+    const addOnTotal = f.selectedAddOns.reduce((s, a) => s + a.price, 0) * qtyVal;
+    const estTotal = (unitPrice * qtyVal + addOnTotal) * (1 - f.discObj.rate);
+
     if (!hasCustomInput && !this.isBillComputed) {
-      this.els.rcBody.innerHTML = `<p class="tb-rc-empty">Fill in booking details on the left. Lines appear here as you enter them.</p>`;
+      this.els.rcHeroTotal.textContent = '₱0';
+      this.els.rcHeroSub.textContent = 'Estimated total';
+      this.els.rcBody.innerHTML = `<p class="tb-rc-empty">Fill in booking details on the left. Itemized lines appear as you enter them.</p>`;
       return;
     }
 
+    this.els.rcHeroTotal.textContent = fmt(estTotal);
+    this.els.rcHeroSub.textContent = `${f.tier} × ${qtyVal} · ${f.discObj.label}`;
+
     const detailRows = [];
-    if (f.customerName) detailRows.push(['CUSTOMER', f.customerName]);
-    detailRows.push(['DESTINATION', f.destObj.name]);
-    detailRows.push(['SEAT TIER', f.tier.toUpperCase()]);
-    const unitPrice = f.tier === 'VIP' ? f.destObj.vip : f.destObj.regular;
-    const qtyVal = Number.isFinite(f.quantity) && f.quantity >= 1 ? f.quantity : 1;
-    detailRows.push(['QUANTITY', `${qtyVal} x ${fmt(unitPrice)}`]);
+    if (f.customerName) detailRows.push(['Customer', f.customerName]);
+    detailRows.push(['Destination', f.destObj.name]);
+    detailRows.push(['Class', `${f.tier} (${qtyVal} × ${fmt(unitPrice)})`]);
 
     let html = `<div class="tb-rc-section">${detailRows
       .map(([k, v]) => `<div class="tb-rc-row"><span class="tb-rc-k">${k}</span><span class="tb-rc-v">${v}</span></div>`)
       .join('')}</div>`;
 
     if (f.selectedAddOns.length > 0) {
-      html += `<div class="tb-rc-section"><div class="tb-rc-k">ADD-ONS</div>${f.selectedAddOns
-        .map((a) => `<div class="tb-rc-row"><span class="tb-rc-k">${a.label.toUpperCase()}</span><span class="tb-rc-v">${fmt(a.price * qtyVal)}</span></div>`)
+      html += `<div class="tb-rc-section">${f.selectedAddOns
+        .map((a) => `<div class="tb-rc-row"><span class="tb-rc-k">${a.label}</span><span class="tb-rc-v">${fmt(a.price * qtyVal)}</span></div>`)
         .join('')}</div>`;
-    }
-
-    if (f.discObj.rate > 0) {
-      html += `<div class="tb-rc-section"><div class="tb-rc-row"><span class="tb-rc-k">DISCOUNT</span><span class="tb-rc-v">${f.discObj.label}</span></div></div>`;
     }
 
     if (f.cashRaw !== '') {
       const c = Number(f.cashRaw);
       if (Number.isFinite(c) && c >= 0) {
-        html += `<div class="tb-rc-section"><div class="tb-rc-row"><span class="tb-rc-k">CASH TENDERED</span><span class="tb-rc-v">${fmt(c)}</span></div></div>`;
+        html += `<div class="tb-rc-section"><div class="tb-rc-row"><span class="tb-rc-k">Cash tendered</span><span class="tb-rc-v">${fmt(c)}</span></div></div>`;
       }
     }
 
@@ -444,50 +450,45 @@ window.TicketDesk.DashboardView = class DashboardView {
 
   renderComputedReceipt(booking, isPreview) {
     const { ADD_ONS } = window.TicketDesk.CONFIG;
-    const fmt = (n) => `PHP ${Number(n || 0).toFixed(2)}`;
+    const fmt = (n) => `₱${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
     this.els.rcTxn.textContent = booking.bookingId;
-    this.els.rcDate.textContent = this.formatNowLabel(booking.timestamp);
+    this.els.rcHeroTotal.textContent = fmt(booking.totalAmount);
+    this.els.rcHeroSub.textContent = isPreview
+      ? `${booking.tier} × ${booking.quantity} · Ready to confirm`
+      : `Confirmed · ${this.formatNowLabel(booking.timestamp)}`;
 
     let html = `
       <div class="tb-rc-section">
-        <div class="tb-rc-row"><span class="tb-rc-k">CUSTOMER</span><span class="tb-rc-v">${booking.customerName}</span></div>
-        <div class="tb-rc-row"><span class="tb-rc-k">DESTINATION</span><span class="tb-rc-v">${booking.destination}</span></div>
-        <div class="tb-rc-row"><span class="tb-rc-k">SEAT TIER</span><span class="tb-rc-v">${booking.tier.toUpperCase()}</span></div>
-        <div class="tb-rc-row"><span class="tb-rc-k">QUANTITY</span><span class="tb-rc-v">${booking.quantity} x ${fmt(booking.unitPrice)}</span></div>
+        <div class="tb-rc-row"><span class="tb-rc-k">Customer</span><span class="tb-rc-v">${booking.customerName}</span></div>
+        <div class="tb-rc-row"><span class="tb-rc-k">Destination</span><span class="tb-rc-v">${booking.destination}</span></div>
+        <div class="tb-rc-row"><span class="tb-rc-k">Class</span><span class="tb-rc-v">${booking.tier} (${booking.quantity} × ${fmt(booking.unitPrice)})</span></div>
       </div>
     `;
 
     if (booking.addOns.length > 0) {
       const addonRows = booking.addOns.map((code) => {
         const a = ADD_ONS.find((item) => item.id.toUpperCase() === code);
-        const label = a ? a.label.toUpperCase() : code;
-        const amt = a ? fmt(a.price * booking.quantity) : 'PHP 0.00';
+        const label = a ? a.label : code;
+        const amt = a ? fmt(a.price * booking.quantity) : '₱0.00';
         return `<div class="tb-rc-row"><span class="tb-rc-k">${label}</span><span class="tb-rc-v">${amt}</span></div>`;
       }).join('');
-      html += `<div class="tb-rc-section"><div class="tb-rc-k">ADD-ONS</div>${addonRows}</div>`;
+      html += `<div class="tb-rc-section">${addonRows}</div>`;
     }
 
     html += `
       <div class="tb-rc-section">
-        <div class="tb-rc-row"><span class="tb-rc-k">SUBTOTAL</span><span class="tb-rc-v">${fmt(booking.subtotal)}</span></div>
-        ${booking.discountRate > 0 ? `<div class="tb-rc-row"><span class="tb-rc-k">DISCOUNT (${Math.round(booking.discountRate * 100)}%)</span><span class="tb-rc-v">- ${fmt(booking.discountAmount)}</span></div>` : ''}
+        <div class="tb-rc-row"><span class="tb-rc-k">Subtotal</span><span class="tb-rc-v">${fmt(booking.subtotal)}</span></div>
+        ${booking.discountRate > 0 ? `<div class="tb-rc-row"><span class="tb-rc-k">Discount (${Math.round(booking.discountRate * 100)}%)</span><span class="tb-rc-v">- ${fmt(booking.discountAmount)}</span></div>` : ''}
+        <div class="tb-rc-row"><span class="tb-rc-k">Cash tendered</span><span class="tb-rc-v">${fmt(booking.cashTendered)}</span></div>
+        <div class="tb-rc-row"><span class="tb-rc-k">Change</span><span class="tb-rc-v">${fmt(booking.change)}</span></div>
       </div>
-      <div class="tb-rc-total-row">
-        <span class="tb-rc-total-k">TOTAL</span>
-        <span class="tb-rc-total-v">${fmt(booking.totalAmount)}</span>
-      </div>
-      <div class="tb-rc-section">
-        <div class="tb-rc-row"><span class="tb-rc-k">CASH TENDERED</span><span class="tb-rc-v">${fmt(booking.cashTendered)}</span></div>
-        <div class="tb-rc-row"><span class="tb-rc-k">CHANGE</span><span class="tb-rc-v">${fmt(booking.change)}</span></div>
-      </div>
-      <div class="tb-rc-foot">THANK YOU. SAFE TRAVELS!</div>
     `;
 
     this.els.rcBody.innerHTML = html;
     this.els.bannerText.textContent = isPreview
-      ? `Live preview ready for ${booking.bookingId}. Click "Confirm Booking" to finalize.`
-      : `Booking ${booking.bookingId} confirmed! Change: ${fmt(booking.change)}.`;
+      ? `Live preview ready for ${booking.bookingId}. Click "Confirm booking" to finalize.`
+      : `Booking ${booking.bookingId} confirmed. Change due: ${fmt(booking.change)}.`;
   }
 
   computeBill(root) {
@@ -551,7 +552,7 @@ window.TicketDesk.DashboardView = class DashboardView {
     this.els.err.textContent = '';
 
     if (!this.isBillComputed || !this.pendingCalculation) {
-      this.els.err.textContent = 'Please click "Compute Bill" first before confirming.';
+      this.els.err.textContent = 'Please click "Compute bill" first before confirming.';
       return;
     }
 
@@ -585,6 +586,7 @@ window.TicketDesk.DashboardView = class DashboardView {
     this.storage.saveRemainingSeats(this.remainingSeats);
 
     this.els.seatBadge.innerHTML = `${this.remainingSeats}<span>/${this.storage.totalSeats}</span>`;
+    this.els.salesBadge.textContent = `₱${this.totalSales().toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
     this.els.txnCount.textContent = String(this.bookings.length);
     this.renderComputedReceipt(this.pendingCalculation, false);
     this.els.downloadTxt.disabled = false;
@@ -620,9 +622,10 @@ window.TicketDesk.DashboardView = class DashboardView {
     if (clearReceipt) {
       this.pendingCalculation = null;
       this.els.rcTxn.textContent = this.storage.nextTransactionId(this.bookings);
-      this.els.rcDate.textContent = this.formatNowLabel();
-      this.els.rcBody.innerHTML = `<p class="tb-rc-empty">Fill in booking details on the left. Lines appear here as you enter them.</p>`;
-      this.els.bannerText.textContent = 'Enter booking details and click "Compute Bill" to calculate total.';
+      this.els.rcHeroTotal.textContent = '₱0';
+      this.els.rcHeroSub.textContent = 'Estimated total';
+      this.els.rcBody.innerHTML = `<p class="tb-rc-empty">Fill in booking details on the left. Itemized lines appear as you enter them.</p>`;
+      this.els.bannerText.textContent = 'Click "Compute bill" before confirming.';
       this.els.downloadTxt.disabled = true;
     }
   }
