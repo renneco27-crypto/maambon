@@ -35,43 +35,50 @@ window.TicketDesk.DashboardView = class DashboardView {
     const { DESTINATIONS, ADD_ONS, DISCOUNTS } = window.TicketDesk.CONFIG;
     const nextId = this.storage.nextTransactionId(this.bookings);
     const salesTotal = this.totalSales();
+    const year = new Date().getFullYear();
 
     container.innerHTML = `
       <div class="tb-layout">
         <aside class="tb-sidebar">
           <div>
             <div class="tb-brand">
-              <div class="tb-brand-title">TICKETDESK</div>
-              <div class="tb-brand-sub">OPERATIONS</div>
-              <div class="tb-status-pill"><span class="tb-status-dot"></span>SYSTEM ONLINE</div>
+              <div class="tb-brand-title">TICKET<br>DESK</div>
+              <div class="tb-brand-sub">BOOKING<br>SYSTEM</div>
+            </div>
+
+            <div class="tb-user-box">
+              <div>
+                <div class="tb-user-kicker"><span class="tb-user-dot"></span> LOGGED IN AS</div>
+                <div class="tb-user-name">${this.user.displayName}</div>
+                <div class="tb-user-role">${this.user.role}</div>
+              </div>
+              <button type="button" id="tb-logout-btn" class="tb-logout-mini">LOG OUT</button>
             </div>
 
             <nav class="tb-nav" aria-label="Dashboard navigation">
               <button type="button" class="tb-nav-item is-active" data-nav="booking">
-                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M8 5v6M5 8h6"/></svg>
-                New Booking
+                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12"/><path d="M8 5v6M5 8h6"/></svg>
+                NEW BOOKING
               </button>
               <button type="button" class="tb-nav-item" data-nav="transactions">
-                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2" width="11" height="12" rx="2"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>
-                <span>Transactions</span>
+                <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2" width="11" height="12"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>
+                <span>TRANSACTIONS</span>
                 <span id="tb-txn-count" class="tb-nav-badge">${this.bookings.length}</span>
               </button>
               <button type="button" class="tb-nav-item" data-nav="reports">
                 <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13V9M7.5 13V4M12 13V6.5"/></svg>
-                Shift Report
+                SHIFT REPORT
               </button>
             </nav>
           </div>
 
           <div class="tb-sidebar-foot">
             <img src="assets/img/sidebar-ts.png" alt="" class="tb-monogram" />
-            <div class="tb-user-card">
-              <div>
-                <div class="tb-user-name">${this.user.displayName}</div>
-                <div class="tb-user-role">${this.user.role}</div>
-              </div>
-              <button type="button" id="tb-logout-btn" class="tb-logout-mini">Log out</button>
+            <div class="tb-foot-meta">
+              <div class="tb-foot-txn">TXN</div>
+              <div class="tb-foot-year">${year}</div>
             </div>
+            <div class="tb-foot-copy">&copy; ${year} TICKETDESK SYSTEM<br>ALL RIGHTS RESERVED.</div>
           </div>
         </aside>
 
