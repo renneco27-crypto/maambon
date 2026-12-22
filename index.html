@@ -216,6 +216,8 @@ odBtn.addEventListener('pointerleave', e => {
 });
 odBtn.addEventListener('click', e => {
   e.stopPropagation();
+  cancelAnimationFrame(id);
+  seek(8);
   document.getElementById('tb-user')?.focus();
 });
 
