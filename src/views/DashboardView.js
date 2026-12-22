@@ -387,6 +387,7 @@ window.TicketDesk.DashboardView = class DashboardView {
   renderProgressiveReceipt(root) {
     const f = this.readForm(root);
     const fmt = (n) => `₱${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    this.els.rcTxn.textContent = this.storage.nextTransactionId(this.bookings);
     const hasCustomInput =
       f.customerName !== '' ||
       this.selectedDestIndex !== 0 ||

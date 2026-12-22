@@ -23,11 +23,8 @@ window.TicketDesk.FileStorage = class FileStorage {
   }
 
   loadRemainingSeats() {
-    const { CONFIG } = window.TicketDesk;
-    const raw = localStorage.getItem(CONFIG.SEATS_KEY);
-    if (raw === null) return this.totalSeats;
-    const n = Number(raw);
-    return Number.isFinite(n) && n >= 0 ? Math.min(this.totalSeats, n) : this.totalSeats;
+    const booked = this.loadBookings().reduce((sum, b) => sum + Number(b.quantity || 0), 0);
+    return Math.max(0, Math.min(this.totalSeats, this.totalSeats - booked));
   }
 
   saveRemainingSeats(seats) {
