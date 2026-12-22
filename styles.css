@@ -50,6 +50,10 @@ body.tb-dashboard-active {
 
 /* ==================== BRUTALIST SIDEBAR ==================== */
 #app .tb-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1102,6 +1106,8 @@ body.tb-dashboard-active {
     grid-template-columns: 1fr;
   }
   #app .tb-sidebar {
+    position: static;
+    height: auto;
     border-right: 0;
     border-bottom: 1px solid var(--tb-border);
   }
