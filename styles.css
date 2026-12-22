@@ -151,6 +151,22 @@ body.tb-dashboard-active {
   transition: background 140ms ease, color 140ms ease;
 }
 
+#app .tb-nav-badge {
+  margin-left: auto;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: #1c1b19;
+  color: var(--tb-bone);
+  border: 1px solid var(--tb-border-strong);
+}
+
+#app .tb-nav-item.is-active .tb-nav-badge {
+  background: rgba(9, 9, 8, 0.22);
+  color: #090908;
+  border-color: rgba(9, 9, 8, 0.35);
+}
+
 #app .tb-nav-item:hover:not(.is-active) {
   background: #141312;
   color: var(--tb-bone-hi);
@@ -177,8 +193,8 @@ body.tb-dashboard-active {
 
 #app .tb-monogram {
   width: 100%;
+  height: auto;
   display: block;
-  opacity: 0.92;
   border-top: 1px solid var(--tb-border);
   border-bottom: 1px solid var(--tb-border);
 }
@@ -398,21 +414,31 @@ body.tb-dashboard-active {
 }
 
 #app .tb-dest-head {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--tb-border);
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  font-family: var(--tb-mono);
   font-size: 11px;
   font-weight: 600;
   color: var(--tb-bone-hi);
+  text-align: left;
+  cursor: pointer;
 }
 
 #app .tb-dest-list {
   display: flex;
   flex-direction: column;
   padding: 4px 0;
+  border-top: 1px solid var(--tb-border);
+}
+
+#app .tb-dest-list[hidden] {
+  display: none;
 }
 
 #app .tb-dest-opt {
@@ -835,7 +861,59 @@ body.tb-dashboard-active {
   display: block;
 }
 
-/* ==================== RECENT TRANSACTIONS ==================== */
+#app .tb-rc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#app .tb-rc-empty {
+  color: var(--tb-muted);
+  font-size: 10.5px;
+  line-height: 1.55;
+  padding: 14px 0;
+}
+
+/* ==================== TRANSACTIONS PANEL ==================== */
+#app .tb-history-panel {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+#app .tb-history-panel[hidden],
+#app .tb-workspace[hidden] {
+  display: none;
+}
+
+#app .tb-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#app .tb-history-sub {
+  font-size: 10.5px;
+  color: var(--tb-muted);
+  margin-top: 4px;
+}
+
+.tb-modal-csv {
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--tb-bone);
+  border: 1px solid var(--tb-border-strong);
+  font-family: var(--tb-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-right: 8px;
+}
 #app .tb-history {
   border-top: 1px solid var(--tb-border);
   padding: 16px 24px 22px;

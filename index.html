@@ -140,7 +140,7 @@
             <label>Password<input id="tb-pass" type="password" required placeholder="Enter password" autocomplete="off"/></label>
             <div class="row">
               <label><input id="tb-show-pass" type="checkbox"/> Show password</label>
-              <span class="hint-cred"><code>admin/admin123</code></span>
+              <span class="hint-cred"><code>admin/desk2026</code></span>
             </div>
           </div>
           <div>
@@ -259,6 +259,14 @@ svg.onclick=e=>{if(!e.target.closest('.card,.hud-interactive,.slot-word'))play()
 svg.onkeydown=e=>{if(e.target!==svg)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();play()}};
 const qt=new URLSearchParams(location.search).get('t');if(qt!==null)seek(+qt);else if(matchMedia('(prefers-reduced-motion: reduce)').matches)seek(8);else play();
 </script>
-<script src="./app.js"></script>
+<script defer src="./src/config.js"></script>
+<script defer src="./src/models/User.js"></script>
+<script defer src="./src/models/Booking.js"></script>
+<script defer src="./src/utils/ReceiptFormatter.js"></script>
+<script defer src="./src/utils/FileStorage.js"></script>
+<script defer src="./src/views/LoginView.js"></script>
+<script defer src="./src/views/SalesReportModal.js"></script>
+<script defer src="./src/views/DashboardView.js"></script>
+<script defer src="./src/App.js"></script>
 </body>
 </html>
