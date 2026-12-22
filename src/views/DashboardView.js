@@ -85,7 +85,6 @@ window.TicketDesk.DashboardView = class DashboardView {
         <div class="tb-main">
           <header class="tb-topbar">
             <div>
-              <div class="tb-eyebrow">TRANSACTION <span>/</span> <strong id="tb-txn-id">${nextId}</strong></div>
               <h1 id="tb-view-title" class="tb-page-title">Booking desk.</h1>
             </div>
             <div class="tb-kpis">
@@ -209,15 +208,6 @@ window.TicketDesk.DashboardView = class DashboardView {
 
               <div class="tb-summary-actions">
                 <button type="button" id="tb-confirm-btn" class="tb-btn-confirm">Confirm booking</button>
-                <button type="button" id="tb-download-txt" class="tb-btn-dl" disabled>
-                  <svg class="tb-btn-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2.5v7.5M5 7.5L8 10.5l3-3M3 13h10"/></svg>
-                  Download .txt receipt
-                </button>
-              </div>
-
-              <div class="tb-receipt-note">
-                <svg class="tb-banner-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2M8 4.8v.6"/></svg>
-                <span id="tb-banner-text">Click "Compute bill" before confirming.</span>
               </div>
             </section>
           </main>
@@ -266,7 +256,6 @@ window.TicketDesk.DashboardView = class DashboardView {
     this.els = {
       seatBadge: root.querySelector('#tb-seat-badge'),
       salesBadge: root.querySelector('#tb-sales-badge'),
-      txnId: root.querySelector('#tb-txn-id'),
       txnCount: root.querySelector('#tb-txn-count'),
       viewTitle: root.querySelector('#tb-view-title'),
       viewBooking: root.querySelector('#tb-view-booking'),
@@ -278,9 +267,7 @@ window.TicketDesk.DashboardView = class DashboardView {
       qty: root.querySelector('#tb-qty'),
       cash: root.querySelector('#tb-cash'),
       err: root.querySelector('#tb-form-error'),
-      downloadTxt: root.querySelector('#tb-download-txt'),
       historyBody: root.querySelector('#tb-history-body'),
-      bannerText: root.querySelector('#tb-banner-text'),
       rcTxn: root.querySelector('#rc-txn'),
       rcHeroTotal: root.querySelector('#rc-hero-total'),
       rcHeroSub: root.querySelector('#rc-hero-sub'),
@@ -290,7 +277,6 @@ window.TicketDesk.DashboardView = class DashboardView {
     const onFieldChange = () => {
       this.isBillComputed = false;
       this.pendingCalculation = null;
-      this.els.downloadTxt.disabled = true;
       this.renderProgressiveReceipt(root);
     };
 
@@ -365,9 +351,6 @@ window.TicketDesk.DashboardView = class DashboardView {
     });
     root.querySelector('#tb-export-csv').addEventListener('click', () => this.storage.exportCSV(this.bookings));
     root.querySelector('#tb-logout-btn').addEventListener('click', () => this.onLogout());
-    this.els.downloadTxt.addEventListener('click', () => {
-      if (this.pendingCalculation) window.TicketDesk.ReceiptFormatter.downloadTxt(this.pendingCalculation);
-    });
   }
 
   switchPanel(root, panelName) {
@@ -493,9 +476,6 @@ window.TicketDesk.DashboardView = class DashboardView {
     `;
 
     this.els.rcBody.innerHTML = html;
-    this.els.bannerText.textContent = isPreview
-      ? `Live preview ready for ${booking.bookingId}. Click "Confirm booking" to finalize.`
-      : `Booking ${booking.bookingId} confirmed. Change due: ${fmt(booking.change)}.`;
   }
 
   computeBill(root) {
@@ -552,7 +532,6 @@ window.TicketDesk.DashboardView = class DashboardView {
 
     this.isBillComputed = true;
     this.renderComputedReceipt(this.pendingCalculation, true);
-    this.els.downloadTxt.disabled = false;
   }
 
   confirmBooking(root) {
@@ -596,7 +575,6 @@ window.TicketDesk.DashboardView = class DashboardView {
     this.els.salesBadge.textContent = `₱${this.totalSales().toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
     this.els.txnCount.textContent = String(this.bookings.length);
     this.renderComputedReceipt(this.pendingCalculation, false);
-    this.els.downloadTxt.disabled = false;
     this.renderHistory();
 
     this.resetForm(root, false);
@@ -624,7 +602,6 @@ window.TicketDesk.DashboardView = class DashboardView {
 
     this.els.cash.value = '';
     this.els.err.textContent = '';
-    this.els.txnId.textContent = this.storage.nextTransactionId(this.bookings);
     this.isBillComputed = false;
     if (clearReceipt) {
       this.pendingCalculation = null;
@@ -632,8 +609,6 @@ window.TicketDesk.DashboardView = class DashboardView {
       this.els.rcHeroTotal.textContent = '₱0';
       this.els.rcHeroSub.textContent = 'Estimated total';
       this.els.rcBody.innerHTML = `<p class="tb-rc-empty">Fill in booking details on the left. Itemized lines appear as you enter them.</p>`;
-      this.els.bannerText.textContent = 'Click "Compute bill" before confirming.';
-      this.els.downloadTxt.disabled = true;
     }
   }
 
