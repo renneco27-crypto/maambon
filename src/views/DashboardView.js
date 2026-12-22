@@ -42,7 +42,7 @@ window.TicketDesk.DashboardView = class DashboardView {
             </div>
 
             <div class="tb-user-box">
-              <div class="tb-user-kicker"><span class="tb-user-dot"></span> SIGNED IN AS</div>
+              <div class="tb-user-kicker"><span class="tb-user-dot"></span> LOGGED IN AS</div>
               <div class="tb-user-name">${this.user.displayName}</div>
               <div class="tb-user-role">${this.user.role}</div>
             </div>
