@@ -124,7 +124,7 @@ window.TicketDesk.DashboardView = class DashboardView {
                   </div>
                 </div>
 
-                <div class="tb-row-split">
+                <div class="tb-row-split tb-form-section">
                   <div class="tb-field">
                     <span class="tb-label">SEAT TIER</span>
                     <div class="tb-tier-seg">
@@ -142,7 +142,7 @@ window.TicketDesk.DashboardView = class DashboardView {
                   </div>
                 </div>
 
-                <div class="tb-row-split">
+                <div class="tb-row-split tb-form-section">
                   <div class="tb-field">
                     <span class="tb-label">ADD-ONS</span>
                     <div class="tb-addons-list">
@@ -170,7 +170,7 @@ window.TicketDesk.DashboardView = class DashboardView {
                   </div>
                 </div>
 
-                <div class="tb-field">
+                <div class="tb-field tb-form-section">
                   <label class="tb-label" for="tb-cash">CASH TENDERED (PHP)</label>
                   <input id="tb-cash" type="text" inputmode="decimal" placeholder="0.00" />
                 </div>

@@ -367,10 +367,16 @@ body.tb-dashboard-active {
 #app .tb-form-box {
   border: 1px solid var(--tb-border);
   background: var(--tb-surface);
-  padding: 16px 18px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+#app .tb-form-section {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tb-border);
 }
 
 #app .tb-field {
