@@ -106,8 +106,6 @@ window.TicketDesk.DashboardView = class DashboardView {
           <!-- PANEL 1: 01 / BOOKING DETAILS + BOOKING SUMMARY -->
           <main id="tb-view-booking" class="tb-workspace">
             <section class="tb-form-panel">
-              <div class="tb-panel-kicker"><strong>01</strong> / Booking details</div>
-
               <div class="tb-field-group">
                 <div class="tb-field">
                   <label class="tb-label" for="tb-customer">Customer name</label>
@@ -193,7 +191,7 @@ window.TicketDesk.DashboardView = class DashboardView {
 
             <section class="tb-summary-panel">
               <div class="tb-summary-head">
-                <div class="tb-panel-kicker" style="margin:0"><strong>02</strong> / Booking summary</div>
+                <div class="tb-panel-kicker" style="margin:0"><strong>Booking summary</strong></div>
                 <div id="rc-txn" class="tb-eyebrow" style="margin:0">${nextId}</div>
               </div>
 

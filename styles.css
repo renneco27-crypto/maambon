@@ -383,12 +383,12 @@ body.tb-dashboard-active {
   display: none;
 }
 
-/* Left Panel: 01 / Booking details */
+/* Left Panel: Booking details */
 #app .tb-form-panel {
   background: var(--tb-panel);
   border: 1px solid var(--tb-border);
   border-radius: 0;
-  padding: 24px 26px 26px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
 }
@@ -409,11 +409,11 @@ body.tb-dashboard-active {
 #app .tb-field-group {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 22px;
 }
 
 #app .tb-form-section {
-  margin-top: 34px;
+  margin-top: 48px;
 }
 
 #app .tb-field {
@@ -518,7 +518,7 @@ body.tb-dashboard-active {
 #app .tb-row-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  gap: 28px;
 }
 
 /* Seat Tier segmented toggle */
@@ -600,7 +600,7 @@ body.tb-dashboard-active {
 #app .tb-discount-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 13px;
   padding-top: 2px;
 }
 
@@ -700,7 +700,7 @@ body.tb-dashboard-active {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 32px;
 }
 
 #app .tb-btn-compute {
