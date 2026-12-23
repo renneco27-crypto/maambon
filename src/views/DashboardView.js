@@ -283,9 +283,38 @@ window.TicketDesk.DashboardView = class DashboardView {
       this.renderProgressiveReceipt(root);
     };
 
+    const formatCashInput = () => {
+      const el = this.els.cash;
+      const raw = el.value;
+      const caret = el.selectionStart ?? raw.length;
+      const nonCommaBefore = raw.slice(0, caret).replace(/,/g, '').length;
+      const stripped = raw.replace(/,/g, '');
+      if (/^\d*(\.\d*)?$/.test(stripped) && stripped !== '') {
+        const [intPart, decPart] = stripped.split('.');
+        const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        const formatted = decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+        if (formatted !== raw) {
+          el.value = formatted;
+          let pos = 0;
+          let seen = 0;
+          while (pos < formatted.length && seen < nonCommaBefore) {
+            if (formatted[pos] !== ',') seen += 1;
+            pos += 1;
+          }
+          el.setSelectionRange(pos, pos);
+        }
+      }
+    };
+
     [this.els.customer, this.els.qty, this.els.cash].forEach((el) => {
-      el.addEventListener('input', onFieldChange);
-      el.addEventListener('change', onFieldChange);
+      el.addEventListener('input', () => {
+        if (el === this.els.cash) formatCashInput();
+        onFieldChange();
+      });
+      el.addEventListener('change', () => {
+        if (el === this.els.cash) formatCashInput();
+        onFieldChange();
+      });
     });
 
     this.els.destToggle.addEventListener('click', () => {
@@ -459,7 +488,7 @@ window.TicketDesk.DashboardView = class DashboardView {
       quantity,
       selectedAddOns,
       discObj,
-      cashRaw: this.els.cash.value.trim(),
+      cashRaw: this.els.cash.value.replace(/,/g, '').trim(),
     };
   }
 
@@ -620,7 +649,7 @@ window.TicketDesk.DashboardView = class DashboardView {
       return;
     }
 
-    const cashRaw = this.els.cash.value.trim();
+    const cashRaw = this.els.cash.value.replace(/,/g, '').trim();
     if (cashRaw === '') {
       this.els.err.textContent = 'Cash tendered is required.';
       return;
