@@ -50,10 +50,6 @@ body.tb-dashboard-active {
 
 /* ==================== BRUTALIST SIDEBAR ==================== */
 #app .tb-sidebar {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -163,7 +159,7 @@ body.tb-dashboard-active {
 #app .tb-nav {
   display: flex;
   flex-direction: column;
-  padding: 32px 0 18px;
+  padding: 120px 0 24px;
   gap: 2px;
 }
 
@@ -417,7 +413,9 @@ body.tb-dashboard-active {
 }
 
 #app .tb-form-section {
-  margin-top: 48px;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--tb-border);
 }
 
 #app .tb-field {
@@ -742,15 +740,31 @@ body.tb-dashboard-active {
   border-color: var(--tb-muted);
 }
 
-/* ==================== RIGHT SUMMARY PANEL (Contrasting #22312A) ==================== */
+/* ==================== RIGHT SUMMARY PANEL (Contrasting #22312A Receipt) ==================== */
 #app .tb-summary-panel {
+  position: relative;
   background: var(--tb-panel-hi);
   border: 1px solid var(--tb-border-strong);
+  border-bottom: 0;
   border-radius: 0;
-  padding: 24px 24px 24px;
+  padding: 24px 24px 34px;
+  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+#app .tb-summary-panel::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -12px;
+  height: 12px;
+  background:
+    linear-gradient(135deg, var(--tb-panel-hi) 50%, transparent 50%) 0 0 / 16px 12px repeat-x,
+    linear-gradient(225deg, var(--tb-panel-hi) 50%, transparent 50%) 0 0 / 16px 12px repeat-x;
+  pointer-events: none;
 }
 
 #app .tb-summary-head {
