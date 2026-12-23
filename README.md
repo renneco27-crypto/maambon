@@ -76,8 +76,10 @@ ticketsystem/
 
 ## How to Run
 
-Serve the folder locally with Node.js for clean `/dashboard` routing (or open `index.html`):
+Serve the folder locally with Node.js (zero dependencies, clean `/dashboard` routing):
 
 ```bash
-npx serve . -l 8080
+node server.js
 ```
+
+Then open `http://localhost:8080`.
