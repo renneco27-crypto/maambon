@@ -471,6 +471,18 @@ body.tb-dashboard-active {
   font-family: var(--tb-mono);
 }
 
+#app input[type="text"]#tb-cash.is-valid,
+#app input[type="text"]#tb-cash.is-valid:focus {
+  border-color: #4ADE80;
+  box-shadow: 0 0 0 1px #4ADE80;
+}
+
+#app input[type="text"]#tb-cash.is-invalid,
+#app input[type="text"]#tb-cash.is-invalid:focus {
+  border-color: #EF4444;
+  box-shadow: 0 0 0 1px #EF4444;
+}
+
 #app input::placeholder {
   color: var(--tb-muted);
 }
@@ -712,13 +724,16 @@ body.tb-dashboard-active {
 }
 
 #app .tb-cash-change {
-  margin: 8px 0 0;
-  min-height: 18px;
+  margin: 4px 0 0;
   font-family: var(--tb-mono);
   font-size: 12.5px;
   font-weight: 600;
   color: #4ADE80;
   letter-spacing: 0.02em;
+}
+
+#app .tb-cash-change:empty {
+  display: none;
 }
 
 #app .tb-cash-change.is-short {
@@ -729,8 +744,11 @@ body.tb-dashboard-active {
   color: #FCA5A5;
   font-size: 12.5px;
   font-weight: 500;
-  min-height: 18px;
-  margin-top: 10px;
+  margin: 6px 0 0;
+}
+
+#app .tb-error:empty {
+  display: none;
 }
 
 /* Secondary actions on left form */

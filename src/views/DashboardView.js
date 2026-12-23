@@ -282,6 +282,7 @@ window.TicketDesk.DashboardView = class DashboardView {
     const onFieldChange = () => {
       this.isBillComputed = false;
       this.pendingCalculation = null;
+      this.els.err.textContent = '';
       this.renderProgressiveReceipt(root);
     };
 
@@ -518,17 +519,24 @@ window.TicketDesk.DashboardView = class DashboardView {
         if (cashVal >= estTotal) {
           this.els.cashChange.textContent = `Change: ${fmt(cashVal - estTotal)}`;
           this.els.cashChange.classList.remove('is-short');
+          this.els.cash.classList.add('is-valid');
+          this.els.cash.classList.remove('is-invalid');
         } else {
           this.els.cashChange.textContent = `Insufficient: ${fmt(estTotal - cashVal)} more needed`;
           this.els.cashChange.classList.add('is-short');
+          this.els.cash.classList.add('is-invalid');
+          this.els.cash.classList.remove('is-valid');
         }
       } else {
         this.els.cashChange.textContent = '';
         this.els.cashChange.classList.remove('is-short');
+        this.els.cash.classList.add('is-invalid');
+        this.els.cash.classList.remove('is-valid');
       }
     } else {
       this.els.cashChange.textContent = '';
       this.els.cashChange.classList.remove('is-short');
+      this.els.cash.classList.remove('is-valid', 'is-invalid');
     }
 
     if (!hasCustomInput && !this.isBillComputed) {
@@ -633,6 +641,8 @@ window.TicketDesk.DashboardView = class DashboardView {
       const parsed = Number(f.cashRaw);
       if (!Number.isFinite(parsed) || parsed < 0) {
         this.els.err.textContent = 'Invalid cash amount. Enter a non-negative number.';
+        this.els.cash.classList.add('is-invalid');
+        this.els.cash.classList.remove('is-valid');
         return;
       }
       cashTendered = parsed;
@@ -660,6 +670,7 @@ window.TicketDesk.DashboardView = class DashboardView {
 
     this.isBillComputed = true;
     this.renderComputedReceipt(this.pendingCalculation, true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   confirmBooking(root) {
@@ -673,16 +684,22 @@ window.TicketDesk.DashboardView = class DashboardView {
     const cashRaw = this.els.cash.value.replace(/,/g, '').trim();
     if (cashRaw === '') {
       this.els.err.textContent = 'Cash tendered is required.';
+      this.els.cash.classList.add('is-invalid');
+      this.els.cash.classList.remove('is-valid');
       return;
     }
     const cash = Number(cashRaw);
     if (!Number.isFinite(cash) || cash < 0) {
       this.els.err.textContent = 'Invalid cash input. Enter a valid number.';
+      this.els.cash.classList.add('is-invalid');
+      this.els.cash.classList.remove('is-valid');
       return;
     }
     if (cash < this.pendingCalculation.totalAmount) {
       const balance = this.pendingCalculation.totalAmount - cash;
       this.els.err.textContent = `Insufficient cash. Remaining balance needed: PHP ${balance.toFixed(2)}`;
+      this.els.cash.classList.add('is-invalid');
+      this.els.cash.classList.remove('is-valid');
       return;
     }
     if (this.pendingCalculation.quantity > this.remainingSeats) {
@@ -729,6 +746,7 @@ window.TicketDesk.DashboardView = class DashboardView {
     if (noneRadio) noneRadio.checked = true;
 
     this.els.cash.value = '';
+    this.els.cash.classList.remove('is-valid', 'is-invalid');
     if (this.els.cashChange) {
       this.els.cashChange.textContent = '';
       this.els.cashChange.classList.remove('is-short');
