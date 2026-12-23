@@ -3,7 +3,6 @@ window.TicketDesk = window.TicketDesk || {};
 (function () {
   'use strict';
 
-  const SESSION_KEY = 'tb_current_user_v1';
   const { CONFIG, User, FileStorage, LoginView, DashboardView } = window.TicketDesk;
 
   class TicketApp {
@@ -12,21 +11,17 @@ window.TicketDesk = window.TicketDesk || {};
       this.stage = document.querySelector('svg.stage');
       this.isDashboardPage = !this.stage;
       this.storage = new FileStorage(CONFIG.TOTAL_SEATS);
-      this.users = [
-        new User('admin', 'desk2026', 'Admin', 'Operations'),
-        new User('cashier', 'shift2026', 'Cashier', 'Front Desk'),
-      ];
-      this.loginView = new LoginView(this.users, (user) => this.handleLoginSuccess(user));
+      this.loginView = new LoginView(() => this.handleLoginSuccess());
     }
 
-    start() {
+    async start() {
       if (this.isDashboardPage) {
-        const saved = this.loadSessionUser();
-        if (!saved) {
-          window.location.replace(location.protocol === 'file:' ? '../index.html' : './');
+        const user = await this.fetchSessionUser();
+        if (!user) {
+          window.location.replace('/');
           return;
         }
-        this.showDashboard(saved);
+        this.showDashboard(user);
         return;
       }
 
@@ -34,28 +29,24 @@ window.TicketDesk = window.TicketDesk || {};
       this.syncHud();
     }
 
-    loadSessionUser() {
+    async fetchSessionUser() {
+      if (location.protocol === 'file:') return null;
       try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
-        if (!raw) return null;
-        const data = JSON.parse(raw);
-        return this.users.find((u) => u.username === data.username) || null;
+        const res = await fetch('/api/me', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return User.fromSession(data.user);
       } catch {
         return null;
       }
     }
 
-    saveSessionUser(user) {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-        username: user.username,
-        role: user.role,
-        displayName: user.displayName,
-      }));
-    }
-
-    handleLoginSuccess(user) {
-      this.saveSessionUser(user);
-      window.location.href = location.protocol === 'file:' ? 'dashboard/index.html' : './dashboard';
+    handleLoginSuccess() {
+      window.location.href = '/dashboard';
     }
 
     syncHud() {
@@ -68,10 +59,19 @@ window.TicketDesk = window.TicketDesk || {};
       }
     }
 
-    showLogin() {
-      sessionStorage.removeItem(SESSION_KEY);
+    async showLogin() {
+      if (location.protocol !== 'file:') {
+        try {
+          await fetch('/api/logout', {
+            method: 'POST',
+            credentials: 'same-origin',
+          });
+        } catch {
+          // Proceed to login view even if server is restarting
+        }
+      }
       if (this.isDashboardPage) {
-        window.location.href = location.protocol === 'file:' ? '../index.html' : './';
+        window.location.replace('/');
         return;
       }
       document.body.classList.remove('tb-dashboard-active');

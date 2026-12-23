@@ -1,18 +1,19 @@
 window.TicketDesk = window.TicketDesk || {};
 
+/**
+ * Client-side representation of an authenticated staff user.
+ * Password verification lives strictly on the server (scrypt + timingSafeEqual).
+ */
 window.TicketDesk.User = class User {
-  constructor(username, password, role = 'Cashier', displayName = '') {
-    this.username = username.trim();
-    this.password = password;
+  constructor(username, role = 'Cashier', displayName = '') {
+    this.username = String(username || '').trim();
     this.role = role;
-    this.displayName = displayName || username;
+    this.displayName = displayName || this.username;
   }
 
-  authenticate(inputUsername, inputPassword) {
-    return (
-      this.username.toLowerCase() === String(inputUsername || '').trim().toLowerCase() &&
-      this.password === String(inputPassword || '')
-    );
+  static fromSession(data) {
+    if (!data || !data.username) return null;
+    return new window.TicketDesk.User(data.username, data.role, data.displayName);
   }
 
   isAdmin() {
