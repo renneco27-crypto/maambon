@@ -137,9 +137,9 @@ body.tb-dashboard-active {
 #app .tb-logout-mini {
   padding: 6px 9px;
   border-radius: 0;
-  background: transparent;
-  border: 1px solid var(--tb-border-strong);
-  color: var(--tb-ink-soft);
+  background: #DC2626;
+  border: 1px solid #DC2626;
+  color: #F0EDE3;
   font-family: var(--tb-mono);
   font-size: 9.5px;
   font-weight: 600;
@@ -151,9 +151,9 @@ body.tb-dashboard-active {
 }
 
 #app .tb-logout-mini:hover {
-  background: var(--tb-accent);
-  color: #111613;
-  border-color: var(--tb-accent);
+  background: #EF4444;
+  color: #F0EDE3;
+  border-color: #EF4444;
 }
 
 #app .tb-nav {
