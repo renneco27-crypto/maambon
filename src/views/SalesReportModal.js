@@ -1,7 +1,7 @@
 window.TicketDesk = window.TicketDesk || {};
 
 window.TicketDesk.SalesReportModal = class SalesReportModal {
-  static open(bookings, onExportCSV) {
+  static open(bookings, onExportCSV, onClose) {
     const existing = document.getElementById('tb-report-modal');
     if (existing) existing.remove();
 
@@ -37,7 +37,10 @@ window.TicketDesk.SalesReportModal = class SalesReportModal {
       </div>
     `;
 
-    const close = () => overlay.remove();
+    const close = () => {
+      overlay.remove();
+      if (typeof onClose === 'function') onClose();
+    };
     overlay.querySelector('#tb-report-close').addEventListener('click', close);
     overlay.querySelector('#tb-report-ok').addEventListener('click', close);
     overlay.querySelector('#tb-report-csv').addEventListener('click', () => {

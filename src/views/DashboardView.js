@@ -56,6 +56,8 @@ window.TicketDesk.DashboardView = class DashboardView {
             </div>
 
             <nav class="tb-nav" aria-label="Dashboard navigation">
+              <div id="tb-nav-trail" class="tb-nav-trail" aria-hidden="true"></div>
+              <div id="tb-nav-indicator" class="tb-nav-indicator" aria-hidden="true"></div>
               <button type="button" class="tb-nav-item is-active" data-nav="booking">
                 <svg class="tb-nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12"/><path d="M8 5v6M5 8h6"/></svg>
                 NEW BOOKING
@@ -252,6 +254,9 @@ window.TicketDesk.DashboardView = class DashboardView {
     const { SalesReportModal } = window.TicketDesk;
 
     this.els = {
+      nav: root.querySelector('.tb-nav'),
+      navIndicator: root.querySelector('#tb-nav-indicator'),
+      navTrail: root.querySelector('#tb-nav-trail'),
       seatBadge: root.querySelector('#tb-seat-badge'),
       salesBadge: root.querySelector('#tb-sales-badge'),
       txnCount: root.querySelector('#tb-txn-count'),
@@ -330,11 +335,27 @@ window.TicketDesk.DashboardView = class DashboardView {
       el.addEventListener('change', onFieldChange);
     });
 
+    this.moveNavIndicator(root, 'booking', false);
+
     root.querySelectorAll('.tb-nav-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.nav;
         if (target === 'reports') {
-          SalesReportModal.open(this.bookings, () => this.storage.exportCSV(this.bookings));
+          const prevView = this.activeView;
+          this.moveNavIndicator(root, 'reports', true);
+          root.querySelectorAll('.tb-nav-item').forEach((b) => {
+            b.classList.toggle('is-active', b.dataset.nav === 'reports');
+          });
+          SalesReportModal.open(
+            this.bookings,
+            () => this.storage.exportCSV(this.bookings),
+            () => {
+              this.moveNavIndicator(root, prevView, true);
+              root.querySelectorAll('.tb-nav-item').forEach((b) => {
+                b.classList.toggle('is-active', b.dataset.nav === prevView);
+              });
+            }
+          );
           return;
         }
         this.switchPanel(root, target);
@@ -351,8 +372,46 @@ window.TicketDesk.DashboardView = class DashboardView {
     root.querySelector('#tb-logout-btn').addEventListener('click', () => this.onLogout());
   }
 
+  moveNavIndicator(root, panelName, animate = true) {
+    const nav = this.els.nav;
+    const ind = this.els.navIndicator;
+    const trail = this.els.navTrail;
+    const target = root.querySelector(`.tb-nav-item[data-nav="${panelName}"]`);
+    if (!nav || !ind || !trail || !target) return;
+
+    const navH = nav.clientHeight;
+    const newTop = target.offsetTop;
+    const newBottom = Math.max(0, navH - (target.offsetTop + target.offsetHeight));
+    const oldTop = parseFloat(ind.dataset.top ?? newTop);
+    ind.dataset.top = String(newTop);
+
+    if (!animate) {
+      ind.style.transition = 'none';
+      trail.style.transition = 'none';
+      ind.style.top = `${newTop}px`;
+      ind.style.bottom = `${newBottom}px`;
+      trail.style.top = `${newTop}px`;
+      trail.style.bottom = `${newBottom}px`;
+      return;
+    }
+
+    const down = newTop >= oldTop;
+    const fast = '0.28s cubic-bezier(0.22, 1, 0.36, 1) 0s';
+    const slow = '0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.11s';
+    const trailFast = '0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.06s';
+    const trailSlow = '0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.18s';
+
+    ind.style.transition = down ? `bottom ${fast}, top ${slow}` : `top ${fast}, bottom ${slow}`;
+    trail.style.transition = down ? `bottom ${trailFast}, top ${trailSlow}` : `top ${trailFast}, bottom ${trailSlow}`;
+    ind.style.top = `${newTop}px`;
+    ind.style.bottom = `${newBottom}px`;
+    trail.style.top = `${newTop}px`;
+    trail.style.bottom = `${newBottom}px`;
+  }
+
   switchPanel(root, panelName) {
     this.activeView = panelName;
+    this.moveNavIndicator(root, panelName, true);
     root.querySelectorAll('.tb-nav-item').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.nav === panelName);
     });

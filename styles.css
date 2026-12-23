@@ -157,6 +157,7 @@ body.tb-dashboard-active {
 }
 
 #app .tb-nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -165,7 +166,26 @@ body.tb-dashboard-active {
   gap: 2px;
 }
 
+#app .tb-nav-indicator,
+#app .tb-nav-trail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app .tb-nav-indicator {
+  background: var(--tb-accent);
+}
+
+#app .tb-nav-trail {
+  background: rgba(243, 107, 54, 0.35);
+}
+
 #app .tb-nav-item {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -182,7 +202,7 @@ body.tb-dashboard-active {
   text-transform: uppercase;
   text-align: left;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  transition: background 140ms ease, color 220ms ease 60ms;
 }
 
 #app .tb-nav-item:hover:not(.is-active) {
@@ -191,7 +211,7 @@ body.tb-dashboard-active {
 }
 
 #app .tb-nav-item.is-active {
-  background: var(--tb-accent);
+  background: transparent;
   color: #111613;
   font-weight: 700;
 }
