@@ -871,21 +871,47 @@ body.tb-dashboard-active {
 }
 
 #app .tb-btn-confirm {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   padding: 14px 18px;
   border-radius: 0;
   background: var(--tb-accent);
   color: #111613;
-  border: 0;
+  border: 1px solid var(--tb-accent);
   font-family: var(--tb-sans);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: filter 140ms ease;
+  transition: color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#app .tb-btn-confirm::before {
+  content: "";
+  position: absolute;
+  left: var(--cx, 50%);
+  top: var(--cy, 50%);
+  width: calc(var(--cr, 240px) * 2);
+  height: calc(var(--cr, 240px) * 2);
+  border-radius: 50%;
+  background: #111613;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app .tb-btn-confirm span {
+  position: relative;
+  z-index: 1;
 }
 
 #app .tb-btn-confirm:hover {
-  filter: brightness(1.06);
+  color: var(--tb-accent);
+}
+
+#app .tb-btn-confirm:hover::before {
+  transform: translate(-50%, -50%) scale(1);
 }
 
 #app .tb-btn-dl {

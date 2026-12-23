@@ -207,7 +207,7 @@ window.TicketDesk.DashboardView = class DashboardView {
               </div>
 
               <div class="tb-summary-actions">
-                <button type="button" id="tb-confirm-btn" class="tb-btn-confirm">Confirm booking</button>
+                <button type="button" id="tb-confirm-btn" class="tb-btn-confirm"><span>Confirm booking</span></button>
               </div>
             </section>
           </main>
@@ -363,7 +363,19 @@ window.TicketDesk.DashboardView = class DashboardView {
     });
 
     root.querySelector('#tb-compute-btn').addEventListener('click', () => this.computeBill(root));
-    root.querySelector('#tb-confirm-btn').addEventListener('click', () => this.confirmBooking(root));
+    const confirmBtn = root.querySelector('#tb-confirm-btn');
+    const setConfirmOrigin = (e) => {
+      const r = confirmBtn.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const cr = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+      confirmBtn.style.setProperty('--cx', `${x}px`);
+      confirmBtn.style.setProperty('--cy', `${y}px`);
+      confirmBtn.style.setProperty('--cr', `${Math.ceil(cr)}px`);
+    };
+    confirmBtn.addEventListener('pointerenter', setConfirmOrigin);
+    confirmBtn.addEventListener('pointerleave', setConfirmOrigin);
+    confirmBtn.addEventListener('click', () => this.confirmBooking(root));
     root.querySelector('#tb-reset-btn').addEventListener('click', () => this.resetForm(root));
     root.querySelector('#tb-shift-btn').addEventListener('click', () => {
       SalesReportModal.open(this.bookings, () => this.storage.exportCSV(this.bookings));
