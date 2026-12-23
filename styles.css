@@ -52,7 +52,7 @@ body.tb-dashboard-active {
 #app .tb-sidebar {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   padding: 0;
   border-right: 1px solid var(--tb-border-strong);
   background: var(--tb-bg);
@@ -222,7 +222,7 @@ body.tb-dashboard-active {
 }
 
 #app .tb-sidebar-foot {
-  margin-top: auto;
+  margin-top: 110px;
   display: flex;
   flex-direction: column;
   padding: 0;
