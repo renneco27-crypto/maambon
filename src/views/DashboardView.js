@@ -181,6 +181,7 @@ window.TicketDesk.DashboardView = class DashboardView {
               <div class="tb-field tb-form-section">
                 <label class="tb-label" for="tb-cash">Cash tendered (PHP)</label>
                 <input id="tb-cash" type="text" inputmode="decimal" placeholder="0.00" />
+                <p id="tb-cash-change" class="tb-cash-change" aria-live="polite"></p>
               </div>
 
               <p id="tb-form-error" class="tb-error" role="alert"></p>
@@ -269,6 +270,7 @@ window.TicketDesk.DashboardView = class DashboardView {
       destList: root.querySelector('#tb-dest-list'),
       qty: root.querySelector('#tb-qty'),
       cash: root.querySelector('#tb-cash'),
+      cashChange: root.querySelector('#tb-cash-change'),
       err: root.querySelector('#tb-form-error'),
       historyBody: root.querySelector('#tb-history-body'),
       rcTxn: root.querySelector('#rc-txn'),
@@ -510,6 +512,25 @@ window.TicketDesk.DashboardView = class DashboardView {
     const addOnTotal = f.selectedAddOns.reduce((s, a) => s + a.price, 0) * qtyVal;
     const estTotal = (unitPrice * qtyVal + addOnTotal) * (1 - f.discObj.rate);
 
+    if (f.cashRaw !== '') {
+      const cashVal = Number(f.cashRaw);
+      if (Number.isFinite(cashVal) && cashVal >= 0) {
+        if (cashVal >= estTotal) {
+          this.els.cashChange.textContent = `Change: ${fmt(cashVal - estTotal)}`;
+          this.els.cashChange.classList.remove('is-short');
+        } else {
+          this.els.cashChange.textContent = `Insufficient: ${fmt(estTotal - cashVal)} more needed`;
+          this.els.cashChange.classList.add('is-short');
+        }
+      } else {
+        this.els.cashChange.textContent = '';
+        this.els.cashChange.classList.remove('is-short');
+      }
+    } else {
+      this.els.cashChange.textContent = '';
+      this.els.cashChange.classList.remove('is-short');
+    }
+
     if (!hasCustomInput && !this.isBillComputed) {
       this.els.rcHeroTotal.textContent = '₱0';
       this.els.rcHeroSub.textContent = 'Estimated total';
@@ -708,6 +729,10 @@ window.TicketDesk.DashboardView = class DashboardView {
     if (noneRadio) noneRadio.checked = true;
 
     this.els.cash.value = '';
+    if (this.els.cashChange) {
+      this.els.cashChange.textContent = '';
+      this.els.cashChange.classList.remove('is-short');
+    }
     this.els.err.textContent = '';
     this.isBillComputed = false;
     if (clearReceipt) {
