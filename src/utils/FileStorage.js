@@ -17,13 +17,19 @@ window.TicketDesk.FileStorage = class FileStorage {
     }
   }
 
+  loadBookingsList() {
+    const { BookingLinkedList } = window.TicketDesk;
+    return new BookingLinkedList(this.loadBookings());
+  }
+
   saveBookings(bookings) {
-    const { CONFIG } = window.TicketDesk;
-    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(bookings));
+    const { CONFIG, BookingLinkedList } = window.TicketDesk;
+    const arr = bookings instanceof BookingLinkedList ? bookings.toArray() : bookings;
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(arr));
   }
 
   loadRemainingSeats() {
-    const booked = this.loadBookings().reduce((sum, b) => sum + Number(b.quantity || 0), 0);
+    const booked = this.loadBookingsList().totalTickets;
     return Math.max(0, Math.min(this.totalSeats, this.totalSeats - booked));
   }
 
@@ -39,12 +45,16 @@ window.TicketDesk.FileStorage = class FileStorage {
   }
 
   exportCSV(bookings) {
-    const { Booking } = window.TicketDesk;
+    const { Booking, BookingLinkedList } = window.TicketDesk;
     const headers = [
       'Txn ID', 'Customer', 'Destination/Movie', 'Tier', 'Qty', 'Add-Ons',
       'Discount Tier', 'Subtotal', 'Discount', 'Total', 'Cash', 'Change', 'Cashier', 'Timestamp',
     ].join(',');
-    const rows = bookings.map((b) => (b instanceof Booking ? b : new Booking(b)).toCSVRow());
+    const list = BookingLinkedList.from(bookings);
+    const rows = [];
+    for (const item of list) {
+      rows.push((item instanceof Booking ? item : new Booking(item)).toCSVRow());
+    }
     const csv = [headers, ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

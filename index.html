@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Ticket Desk block lock-in</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -65,7 +66,7 @@
 
   <!-- Reconstructed clean dark surface & station strip -->
   <rect width="1366" height="768" fill="#060508"/>
-  <image href="assets/img/station-strip.png" x="593" y="531" width="158" height="66" preserveAspectRatio="xMidYMid slice" opacity="0.92"/>
+  <image href="assets/img/station-strip.png" x="518" y="530" width="144" height="58" preserveAspectRatio="xMidYMid slice" opacity="0.92"/>
 
   <!-- Top & bottom center brass ticks -->
   <g fill="#8c785f" aria-hidden="true">
@@ -270,7 +271,7 @@ function seek(t){
       F=document.createElementNS(ns,'g');F.id=fillId;
       const m=K.querySelector('image').cloneNode();
       for(const [a,v] of [['x',q.x],['y',q.y],['width',q.width],['height',q.height],['preserveAspectRatio','xMidYMid slice'],['clip-path',`url(#${clipId})`]])m.setAttribute(a,v);
-      m.setAttribute('href','assets/img/letter-k.png');
+      m.setAttribute('href','assets/img/letter-t.png');
       if(dim)m.setAttribute('style','filter:brightness(0.72) contrast(0.95)');else m.removeAttribute('style');
       F.appendChild(m);target.appendChild(F);
     }
@@ -291,6 +292,7 @@ const qt=new URLSearchParams(location.search).get('t');if(qt!==null)seek(+qt);el
 <script defer src="./src/config.js"></script>
 <script defer src="./src/models/User.js"></script>
 <script defer src="./src/models/Booking.js"></script>
+<script defer src="./src/models/BookingLinkedList.js"></script>
 <script defer src="./src/utils/ReceiptFormatter.js"></script>
 <script defer src="./src/utils/FileStorage.js"></script>
 <script defer src="./src/views/LoginView.js"></script>

@@ -1175,6 +1175,74 @@ body.tb-dashboard-active {
   color: var(--tb-ink);
 }
 
+.tb-report-breakdown {
+  background: var(--tb-input);
+  border: 1px solid var(--tb-border);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tb-report-breakdown-head {
+  font-family: var(--tb-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tb-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--tb-border);
+}
+
+.tb-report-dest-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--tb-ink-soft);
+}
+
+.tb-report-dest-row strong {
+  font-family: var(--tb-mono);
+  color: var(--tb-ink);
+  font-weight: 500;
+}
+
+#app .tb-row-actions {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+#app .tb-row-btn {
+  padding: 4px 8px;
+  border-radius: 0;
+  border: 1px solid var(--tb-border-strong);
+  background: transparent;
+  color: var(--tb-ink-soft);
+  font-family: var(--tb-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+#app .tb-row-btn:hover {
+  border-color: var(--tb-ink);
+  color: var(--tb-ink);
+}
+
+#app .tb-row-btn--void {
+  border-color: #DC2626;
+  color: #FCA5A5;
+}
+
+#app .tb-row-btn--void:hover {
+  background: #DC2626;
+  color: #F0EDE3;
+}
+
 .tb-modal-foot {
   display: flex;
   justify-content: flex-end;

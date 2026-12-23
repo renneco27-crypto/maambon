@@ -5,15 +5,34 @@ window.TicketDesk.SalesReportModal = class SalesReportModal {
     const existing = document.getElementById('tb-report-modal');
     if (existing) existing.remove();
 
-    const totalTickets = bookings.reduce((sum, b) => sum + Number(b.quantity || 0), 0);
-    const totalRevenue = bookings.reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
+    const { BookingLinkedList } = window.TicketDesk;
+    const m = BookingLinkedList.from(bookings).computeShiftMetrics();
+    const totalTickets = m.totalTickets;
+    const totalRevenue = m.totalRevenue;
+    const regTickets = m.regTickets;
+    const regRev = m.regRevenue;
+    const vipTickets = m.vipTickets;
+    const vipRev = m.vipRevenue;
 
-    const reg = bookings.filter((b) => b.tier === 'Regular');
-    const vip = bookings.filter((b) => b.tier === 'VIP');
-    const regTickets = reg.reduce((s, b) => s + b.quantity, 0);
-    const regRev = reg.reduce((s, b) => s + b.totalAmount, 0);
-    const vipTickets = vip.reduce((s, b) => s + b.quantity, 0);
-    const vipRev = vip.reduce((s, b) => s + b.totalAmount, 0);
+    // Build destination breakdown using for...in, Object.keys(), Object.values(), Object.entries()
+    const destCount = Object.keys(m.byDestination).length;
+    const destEntries = Object.entries(m.byDestination);
+    const destValuesSum = Object.values(m.byDestination).reduce((acc, v) => acc + v.tickets, 0);
+    const destRows = [];
+    for (const dest in m.byDestination) {
+      if (Object.prototype.hasOwnProperty.call(m.byDestination, dest)) {
+        const entry = m.byDestination[dest];
+        destRows.push(
+          `<div class="tb-report-dest-row"><span>${dest}</span><strong>${entry.tickets} ticket(s) • PHP ${entry.revenue.toFixed(2)}</strong></div>`
+        );
+      }
+    }
+    const breakdownHtml = destEntries.length
+      ? `<div class="tb-report-breakdown">
+           <div class="tb-report-breakdown-head">Route Breakdown (${destCount} routes • ${destValuesSum} tickets)</div>
+           ${destRows.join('')}
+         </div>`
+      : '';
 
     const overlay = document.createElement('div');
     overlay.id = 'tb-report-modal';
@@ -30,6 +49,7 @@ window.TicketDesk.SalesReportModal = class SalesReportModal {
           <div class="tb-stat"><span>Regular Tier</span><strong>${regTickets} tickets • PHP ${regRev.toFixed(2)}</strong></div>
           <div class="tb-stat"><span>VIP Tier</span><strong>${vipTickets} tickets • PHP ${vipRev.toFixed(2)}</strong></div>
         </div>
+        ${breakdownHtml}
         <footer class="tb-modal-foot">
           <button type="button" id="tb-report-csv" class="tb-modal-csv">Export CSV</button>
           <button type="button" id="tb-report-ok" class="tb-modal-ok">Close</button>

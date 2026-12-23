@@ -5,7 +5,9 @@ window.TicketDesk.DashboardView = class DashboardView {
     this.user = user;
     this.storage = storage;
     this.onLogout = onLogout;
-    this.bookings = this.storage.loadBookings();
+    this.bookings = this.storage.loadBookingsList();
+    // Plain array-of-objects mirror for CRUD operations (push, find, map, filter)
+    this.bookingRecords = this.bookings.toArray();
     this.remainingSeats = this.storage.loadRemainingSeats();
     this.isBillComputed = false;
     this.pendingCalculation = null;
@@ -28,7 +30,7 @@ window.TicketDesk.DashboardView = class DashboardView {
   }
 
   totalSales() {
-    return this.bookings.reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
+    return this.bookings.totalRevenue;
   }
 
   render(container) {
@@ -236,6 +238,7 @@ window.TicketDesk.DashboardView = class DashboardView {
                     <th>Qty</th>
                     <th>Total</th>
                     <th>Change</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="tb-history-body"></tbody>
@@ -422,6 +425,40 @@ window.TicketDesk.DashboardView = class DashboardView {
     });
     root.querySelector('#tb-export-csv').addEventListener('click', () => this.storage.exportCSV(this.bookings));
     root.querySelector('#tb-logout-btn').addEventListener('click', () => this.onLogout());
+
+    this.els.historyBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+
+      if (action === 'edit') {
+        const record = this.bookingRecords.find((b) => b.bookingId === id);
+        if (!record) return;
+        const nextName = window.prompt(`Update customer name for ${id}:`, record.customerName);
+        if (nextName === null) return;
+        const trimmed = nextName.trim();
+        if (!trimmed) return;
+        this.bookings.updateCustomerById(id, trimmed);
+        this.bookingRecords = this.bookingRecords.map((b) =>
+          b.bookingId === id ? { ...b, customerName: trimmed } : b
+        );
+        this.storage.saveBookings(this.bookings);
+        this.renderHistory();
+      } else if (action === 'void') {
+        const removed = this.bookings.deleteById(id);
+        if (!removed) return;
+        this.bookingRecords = this.bookingRecords.filter((b) => b.bookingId !== id);
+        this.remainingSeats = Math.min(this.storage.totalSeats, this.remainingSeats + Number(removed.quantity || 0));
+        this.storage.saveBookings(this.bookings);
+        this.storage.saveRemainingSeats(this.remainingSeats);
+        this.els.seatBadge.innerHTML = `${this.remainingSeats}<span>/${this.storage.totalSeats}</span>`;
+        this.els.salesBadge.textContent = `₱${this.totalSales().toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+        this.els.txnCount.textContent = String(this.bookings.length);
+        this.els.rcTxn.textContent = this.storage.nextTransactionId(this.bookings);
+        this.renderHistory();
+      }
+    });
   }
 
   moveNavIndicator(root, panelName, animate = true) {
@@ -711,7 +748,8 @@ window.TicketDesk.DashboardView = class DashboardView {
     this.pendingCalculation.change = cash - this.pendingCalculation.totalAmount;
     this.pendingCalculation.timestamp = new Date().toISOString();
 
-    this.bookings.unshift(this.pendingCalculation);
+    this.bookings.prepend(this.pendingCalculation);
+    this.bookingRecords.push(this.pendingCalculation);
     this.remainingSeats -= this.pendingCalculation.quantity;
     this.storage.saveBookings(this.bookings);
     this.storage.saveRemainingSeats(this.remainingSeats);
@@ -764,12 +802,13 @@ window.TicketDesk.DashboardView = class DashboardView {
 
   renderHistory() {
     if (!this.bookings.length) {
-      this.els.historyBody.innerHTML = '<tr><td colspan="7" class="tb-empty">No confirmed bookings yet.</td></tr>';
+      this.els.historyBody.innerHTML = '<tr><td colspan="8" class="tb-empty">No confirmed bookings yet.</td></tr>';
       return;
     }
-    this.els.historyBody.innerHTML = this.bookings
-      .map(
-        (b) => `
+    const rows = new Array(this.bookings.length);
+    for (let node = this.bookings.head, i = 0; node !== null; node = node.next, i += 1) {
+      const b = node.data;
+      rows[i] = `
         <tr>
           <td><code>${b.bookingId}</code></td>
           <td>${b.customerName}</td>
@@ -778,8 +817,12 @@ window.TicketDesk.DashboardView = class DashboardView {
           <td>${b.quantity}</td>
           <td>PHP ${b.totalAmount.toFixed(2)}</td>
           <td>PHP ${b.change.toFixed(2)}</td>
-        </tr>`
-      )
-      .join('');
+          <td class="tb-row-actions">
+            <button type="button" class="tb-row-btn" data-action="edit" data-id="${b.bookingId}">Edit</button>
+            <button type="button" class="tb-row-btn tb-row-btn--void" data-action="void" data-id="${b.bookingId}">Void</button>
+          </td>
+        </tr>`;
+    }
+    this.els.historyBody.innerHTML = rows.join('');
   }
 };
