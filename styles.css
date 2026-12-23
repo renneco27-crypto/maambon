@@ -728,21 +728,47 @@ body.tb-dashboard-active {
 }
 
 #app .tb-btn-compute {
+  position: relative;
+  overflow: hidden;
   flex: 1;
   padding: 13px 18px;
   border-radius: 0;
   background: var(--tb-ink);
   color: var(--tb-bg);
-  border: 0;
+  border: 1px solid var(--tb-ink);
   font-family: var(--tb-sans);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 140ms ease;
+  transition: color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#app .tb-btn-compute::before {
+  content: "";
+  position: absolute;
+  left: var(--cx, 50%);
+  top: var(--cy, 50%);
+  width: calc(var(--cr, 260px) * 2);
+  height: calc(var(--cr, 260px) * 2);
+  border-radius: 50%;
+  background: var(--tb-bg);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app .tb-btn-compute span {
+  position: relative;
+  z-index: 1;
 }
 
 #app .tb-btn-compute:hover {
-  opacity: 0.92;
+  color: var(--tb-ink);
+}
+
+#app .tb-btn-compute:hover::before {
+  transform: translate(-50%, -50%) scale(1);
 }
 
 #app .tb-btn-reset {

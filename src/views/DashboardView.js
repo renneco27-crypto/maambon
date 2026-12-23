@@ -186,7 +186,7 @@ window.TicketDesk.DashboardView = class DashboardView {
               <p id="tb-form-error" class="tb-error" role="alert"></p>
 
               <div class="tb-form-actions">
-                <button type="button" id="tb-compute-btn" class="tb-btn-compute">Compute bill</button>
+                <button type="button" id="tb-compute-btn" class="tb-btn-compute"><span>Compute bill</span></button>
                 <button type="button" id="tb-reset-btn" class="tb-btn-reset">Reset</button>
               </div>
             </section>
@@ -362,19 +362,27 @@ window.TicketDesk.DashboardView = class DashboardView {
       });
     });
 
-    root.querySelector('#tb-compute-btn').addEventListener('click', () => this.computeBill(root));
-    const confirmBtn = root.querySelector('#tb-confirm-btn');
-    const setConfirmOrigin = (e) => {
-      const r = confirmBtn.getBoundingClientRect();
-      const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
-      const cr = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
-      confirmBtn.style.setProperty('--cx', `${x}px`);
-      confirmBtn.style.setProperty('--cy', `${y}px`);
-      confirmBtn.style.setProperty('--cr', `${Math.ceil(cr)}px`);
+    const bindRadialFill = (btn) => {
+      if (!btn) return;
+      const setOrigin = (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        const cr = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+        btn.style.setProperty('--cx', `${x}px`);
+        btn.style.setProperty('--cy', `${y}px`);
+        btn.style.setProperty('--cr', `${Math.ceil(cr)}px`);
+      };
+      btn.addEventListener('pointerenter', setOrigin);
+      btn.addEventListener('pointerleave', setOrigin);
     };
-    confirmBtn.addEventListener('pointerenter', setConfirmOrigin);
-    confirmBtn.addEventListener('pointerleave', setConfirmOrigin);
+
+    const computeBtn = root.querySelector('#tb-compute-btn');
+    bindRadialFill(computeBtn);
+    computeBtn.addEventListener('click', () => this.computeBill(root));
+
+    const confirmBtn = root.querySelector('#tb-confirm-btn');
+    bindRadialFill(confirmBtn);
     confirmBtn.addEventListener('click', () => this.confirmBooking(root));
     root.querySelector('#tb-reset-btn').addEventListener('click', () => this.resetForm(root));
     root.querySelector('#tb-shift-btn').addEventListener('click', () => {
